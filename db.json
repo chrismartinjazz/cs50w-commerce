@@ -1,0 +1,38 @@
+[
+  {
+    "model": "auctions.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbk...",
+      "last_login": "2026-12-09T10:06:33.490Z",
+      "is_superuser": false,
+      "username": "chris",
+      "first_name": "",
+      "last_name": "",
+      "email": "chrismartinjazz@gmail.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-09T10:06:32.252Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auctions.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbk.../BLy...",
+      "last_login": "2026-12-11T20:00:44.329Z",
+      "is_superuser": true,
+      "username": "admin",
+      "first_name": "",
+      "last_name": "",
+      "email": "chrismartinjazz@gmail.com",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-12-11T19:53:54.415Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  }
+]

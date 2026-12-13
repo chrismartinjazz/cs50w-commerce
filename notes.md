@@ -8,7 +8,7 @@ chris | chrismartinjazz@gmail.com | password
 
 Complete the implementation of your auction site. You must fulfill the following requirements:
 
-- [ ] Models: Your application should have at least three models in addition to the User model: one for auction listings, one for bids, and one for comments made on auction listings. It’s up to you to decide what fields each model should have, and what the types of those fields should be. You may have additional models if you would like.
+- [x] Models: Your application should have at least three models in addition to the User model: one for auction listings, one for bids, and one for comments made on auction listings. It’s up to you to decide what fields each model should have, and what the types of those fields should be. You may have additional models if you would like.
 - [ ] Create Listing: Users should be able to visit a page to create a new listing. They should be able to specify a title for the listing, a text-based description, and what the starting bid should be. Users should also optionally be able to provide a URL for an image for the listing and/or a category (e.g. Fashion, Toys, Electronics, Home, etc.).
 - [ ] Active Listings Page: The default route of your web application should let users view all of the currently active auction listings. For each active listing, this page should display (at minimum) the title, description, current price, and photo (if one exists for the listing).
 - [ ] Listing Page: Clicking on a listing should take users to a page specific to that listing. On that page, users should be able to view all details about the listing, including the current price for the listing.
@@ -24,6 +24,9 @@ Complete the implementation of your auction site. You must fulfill the following
 ## Hints
 
 - To create a superuser account that can access Django’s admin interface, run python manage.py createsuperuser.
+  - admin
+  - chrismartinjazz@gmail.com
+  - password
 - See Django’s Model field reference for possible field types for your Django model.
 - You’ll likely need to create some Django forms for various parts of this web application.
 - Adding the @login_required decorator on top of any view will ensure that only a user who is logged in can access that view.
@@ -59,3 +62,124 @@ Complete the implementation of your auction site. You must fulfill the following
   - title
 
 Use the has_and_belongs_to_many pattern shown in lecture.
+
+## Data
+
+### Category
+
+- Fashion
+- Toys
+- Electronics
+- Home
+
+### User
+
+- admin (password)
+- chris (password)
+- jon (winter-is-coming)
+- sansa (winter-is-coming)
+- ned (winter-is-coming)
+
+### Listing
+
+- "title": "Vintage 1990s Mechanical Keyboard",
+  - "description": "Classic beige mechanical keyboard with tactile clicky switches. Fully cleaned, tested, and includes a PS/2 to USB adapter.",
+  - "starting_bid": 45.00,
+  - "image_url": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
+  - "category": "Electronics",
+  - "owner": "chris"
+
+- "title": "Hand-Carved Direwolf Wooden Figurine",
+  - "description": "Solid oak tabletop sculpture, roughly 8 inches tall, finished with natural beeswax. Great desk or bookshelf piece.",
+  - "starting_bid": 30.00,
+  - "image_url": "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80",
+  - "category": "Home",
+  - "owner": "ned"
+
+- "title": "Heavyweight Shearling Winter Coat",
+  - "description": "Dark charcoal wool-blend coat with faux-shearling lining. Size Medium, worn only twice, no tears or stains.",
+  - "starting_bid": 85.00,
+  - "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
+  - "category": "Fashion",
+  - "owner": "sansa"
+
+- "title": "1980s Die-Cast Space Shuttle Set",
+  - "description": "Original metal toy shuttle with detachable booster rockets. Minor paint wear on the nose cone from normal play.",
+  - "starting_bid": 25.00,
+  - "image_url": "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=800&q=80",
+  - "category": "Toys",
+  - "owner": "jon"
+
+- "title": "Brass Pour-Over Coffee Dripper Stand",
+  - "description": "Minimalist solid brass stand with a walnut base. Fits standard ceramic cones and carafes.",
+  - "starting_bid": 35.00,
+  - "image_url": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
+  - "category": "Home",
+  - "owner": "chris"
+
+- "title": "Retro Handheld Game Console (Working)",
+  - "description": "Original grey handheld console with clear screen lens and intact battery cover. Includes one puzzle cartridge.",
+  - "starting_bid": 60.00,
+  - "image_url": "https://images.unsplash.com/photo-1531525645387-7f14be1bdbbd?auto=format&fit=crop&w=800&q=80",
+  - "category": "Toys",
+  - "owner": "sansa"
+  
+### Bid
+
+- "listing": "Vintage 1990s Mechanical Keyboard"
+  - "bidder": "jon",
+  - "value": 50.00,
+
+- "listing": "Vintage 1990s Mechanical Keyboard"
+  - "bidder": "sansa",
+  - "value": 55.00,
+
+- "listing": "Hand-Carved Direwolf Wooden Figurine"
+  - "bidder": "chris",
+  - "value": 35.00,
+
+- "listing": "Heavyweight Shearling Winter Coat"
+  - "bidder": "ned",
+  - "value": 90.00,
+
+- "listing": "Heavyweight Shearling Winter Coat"
+  - "bidder": "chris",
+  - "value": 105.00,
+
+- "listing": "1980s Die-Cast Space Shuttle Set"
+  - "bidder": "sansa",
+  - "value": 28.00,
+
+- "listing": "Brass Pour-Over Coffee Dripper Stand"
+  - "bidder": "jon",
+  - "value": 40.00,
+
+- "listing": "Retro Handheld Game Console (Working)"
+  - "bidder "ned",
+  - "value": 45.00
+  
+### Comment
+
+- "listing": "Vintage 1990s Mechanical Keyboard"
+  - "user": "jon",
+  - "body": "Do you know which switch type this uses—Alps or Cherry MX?",
+
+- "listing": "Vintage 1990s Mechanical Keyboard"
+  - "user": "chris",
+  - "body": "Just checked the keycaps—they are tactile white Alps switches!",
+
+- "listing": "Heavyweight Shearling Winter Coat"
+  - "user": "ned",
+  - "body": "Is this coat heavy enough for sub-zero temperatures?",
+
+- "listing": "Heavyweight Shearling Winter Coat"
+  - "user": "sansa",
+  - "body": "Yes, easily. It handles snow and wind without needing heavy layers underneath.",
+
+- "listing": "Retro Handheld Game Console (Working)"
+  - "user": "chris",
+  - "body": "Does the battery compartment have any corrosion?",
+
+- "listing": "Hand-Carved Direwolf Wooden Figurine"
+  - "user": "jon",
+  - "body": "The grain on that oak carving looks awesome.",
