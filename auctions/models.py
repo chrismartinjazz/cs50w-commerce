@@ -22,7 +22,7 @@ class Category(models.Model):
 
 class Listing(models.Model):
     title = models.CharField(max_length=64)
-    description = models.TextField
+    description = models.TextField()
     starting_bid = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     image_url = models.CharField(max_length=256, blank=True, null=True)
     active = models.BooleanField(default=True)

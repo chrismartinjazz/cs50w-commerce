@@ -1,14 +1,26 @@
+from django import forms
+from decimal import Decimal
+
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError
+from django.db.models import Max
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 
-from .models import User
+from .models import User, Category, Listing, Bid, Comment
+
+class NewListingForm(forms.ModelForm):
+    class Meta:
+        model = Listing
+        fields = ["title", "description", "starting_bid", "image_url", "category"]
 
 
 def index(request):
-    return render(request, "auctions/index.html")
+    listings = Listing.objects.annotate(highest_bid=Max("bids__value"))
+    return render(request, "auctions/index.html", {
+        "listings": listings
+    })
 
 
 def login_view(request):
@@ -62,5 +74,31 @@ def register(request):
     else:
         return render(request, "auctions/register.html")
 
-def create_listing(request):
-    pass
+
+def new_listing(request):
+    if request.method == "POST":
+        form = NewListingForm(request.POST)
+        if form.is_valid():
+            new_listing = form.save(commit=False)
+            new_listing.owner = request.user
+            new_listing.save()
+            return HttpResponseRedirect(reverse("index"))
+    else:
+        form = NewListingForm()
+
+    return render(request, 'auctions/new_listing.html', {
+        "form": form
+    })
+
+def view_listing(request, listing_id):
+    listing = Listing.objects.get(pk=listing_id)
+    if listing:
+        highest_bid = listing.bids.aggregate(value=Max('value'))["value"]
+        on_watchlist = request.user.watchlist.filter(id=listing.id).exists()
+        return render(request, 'auctions/listing.html', {
+            "listing": listing,
+            "highest_bid": highest_bid,
+            "on_watchlist": on_watchlist
+        })
+    else:
+        return HttpResponseRedirect(reverse("index"))

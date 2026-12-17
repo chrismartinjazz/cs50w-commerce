@@ -1,0 +1,31 @@
+{% extends "auctions/layout.html" %}
+{% load static %}
+
+{% block body %}
+<div class="container">
+    <div class="row">
+        <div class="col">
+            {% if listing.image_url %}
+            <img src="{{ listing.image_url }}" alt="Product image" class="img-fluid">
+            {% else %}
+            <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
+                class="img-fluid">
+            {% endif %}
+        </div>
+        <div class="col">
+            <h1>{{ listing.title }}</h1>
+            <p>{{ listing.description }}</p>
+            {% if highest_bid %}
+            <p>${{ highest_bid }}</p>
+            {% else %}
+            <p>No bids yet (Starting: ${{ listing.starting_bid }})</p>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <p>On watchlist: {{ on_watchlist }}</p>
+            {% else %}
+            <p>You are not signed in</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
