@@ -9,4 +9,8 @@ urlpatterns = [
     path("register", views.register, name="register"),
     path("new_listing", views.new_listing, name="new_listing"),
     path("<int:listing_id>", views.view_listing, name="view_listing"),
+    path("<int:listing_id>/toggle_watchlist", views.toggle_watchlist, name="toggle_watchlist"),
+    path("<int:listing_id>/place_bid", views.place_bid, name="place_bid"),
+    path("<int:listing_id>/close_auction", views.close_auction, name="close_auction"),
+    path("<int:listing_id>/add_comment", views.add_comment, name="add_comment"),
 ]

@@ -10,22 +10,74 @@
             {% else %}
             <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
                 class="img-fluid">
-            {% endif %}
+            {% endif %} <!-- if listing.image_url -->
         </div>
         <div class="col">
+            {% if error %}
+            <p>{{ error }}</p>
+            {% endif %} <!-- if error -->
+
             <h1>{{ listing.title }}</h1>
             <p>{{ listing.description }}</p>
-            {% if highest_bid %}
-            <p>${{ highest_bid }}</p>
+
+            {% if highest_bid_value %}
+            <p>Current bid: ${{ highest_bid_value }}</p>
             {% else %}
             <p>No bids yet (Starting: ${{ listing.starting_bid }})</p>
-            {% endif %}
+            {% endif %} <!-- if highest_bid_value -->
+
             {% if user.is_authenticated %}
-            <p>On watchlist: {{ on_watchlist }}</p>
+            <form action="{% url 'toggle_watchlist' listing.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    {% if on_watchlist %}Remove from Watchlist{% else %}Add to Watchlist{% endif %}
+                </button>
+            </form>
+
+            <form action="{% url 'place_bid' listing.id %}" method="post">
+                {% csrf_token %}
+                <div class="form-group-row">
+                    {{ place_bid_form.value }}
+                    <input type="submit" class="btn btn-secondary" value="Bid">
+                </div>
+            </form>
+
+            {% if user == listing.owner %}
+            {% if listing.active %}
+            <form action="{% url 'close_auction' listing.id %}" method="post">
+                {% csrf_token %}
+                <input type="submit" class="btn btn-primary" value="Close Auction">
+            </form>
             {% else %}
-            <p>You are not signed in</p>
-            {% endif %}
+            <p>Auction Closed</p>
+            {% endif %} <!-- if listing.active -->
+            {% if listing.purchaser %}
+            <p>{{ listing.purchaser }} bought for ${{ listing.purchase_price }}</p>
+            {% endif %} <!-- if listing.purchaser -->
+            {% endif %} <!-- if user == listing.owner -->
+            {% endif %} <!-- if user.is_authenticated? -->
+
+            {% if user == listing.purchaser %}
+            <p>You won this auction, with your bid of ${{ listing.purchase_price }}</p>
+            {% endif %} <!-- if user == listing.purchaser -->
         </div>
     </div>
+
+    {% if user.is_authenticated %}
+    <form action="{% url 'add_comment' listing.id %}" method="post">
+        {% csrf_token %}
+        {{ add_comment_form }}
+        <input type="submit" value="Add Comment">
+    </form>
+    {% endif %} <!-- if user.is_authenticated -->
+    {% for comment in comments %}
+    <div class="media">
+        <div class="media-body">
+            <h5 class="mt-0">{{ comment.user }}</h5>
+            {{ comment.body }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
 </div>
 {% endblock %}

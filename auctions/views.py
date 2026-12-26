@@ -16,8 +16,20 @@ class NewListingForm(forms.ModelForm):
         fields = ["title", "description", "starting_bid", "image_url", "category"]
 
 
+class PlaceBidForm(forms.ModelForm):
+    class Meta:
+        model = Bid
+        fields = ["value"]
+
+
+class AddCommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["body"]
+
+
 def index(request):
-    listings = Listing.objects.annotate(highest_bid=Max("bids__value"))
+    listings = Listing.objects.annotate(highest_bid_value=Max("bids__value"))
     return render(request, "auctions/index.html", {
         "listings": listings
     })
@@ -90,15 +102,84 @@ def new_listing(request):
         "form": form
     })
 
-def view_listing(request, listing_id):
+def view_listing(request, listing_id, error=None):
     listing = Listing.objects.get(pk=listing_id)
     if listing:
-        highest_bid = listing.bids.aggregate(value=Max('value'))["value"]
+        highest_bid_value = listing.bids.aggregate(value=Max('value'))["value"]
         on_watchlist = request.user.watchlist.filter(id=listing.id).exists()
+        comments = listing.comments.all()
+        place_bid_form = PlaceBidForm()
+        add_comment_form = AddCommentForm()
         return render(request, 'auctions/listing.html', {
             "listing": listing,
-            "highest_bid": highest_bid,
-            "on_watchlist": on_watchlist
+            "highest_bid_value": highest_bid_value,
+            "on_watchlist": on_watchlist,
+            "comments": comments,
+            "place_bid_form": place_bid_form,
+            "add_comment_form": add_comment_form,
+            "error": error,
         })
     else:
         return HttpResponseRedirect(reverse("index"))
+
+def toggle_watchlist(request, listing_id):
+    listing = Listing.objects.get(pk=listing_id)
+    if listing:
+        if request.user.watchlist.filter(pk=listing_id).exists():
+            request.user.watchlist.remove(listing)
+        else:
+            request.user.watchlist.add(listing)
+    return view_listing(request, listing_id)
+
+def place_bid(request, listing_id):
+    if request.method == "POST":
+        listing = Listing.objects.get(pk=listing_id)
+        if listing:
+            form = PlaceBidForm(request.POST)
+            if form.is_valid():
+                highest_bid_value = listing.bids.aggregate(value=Max('value'))["value"]
+                if bid_is_valid(form.cleaned_data['value'], highest_bid_value, listing.starting_bid):
+                    new_bid = form.save(commit=False)
+                    new_bid.bidder = request.user
+                    new_bid.listing = listing
+                    new_bid.save()
+                    return view_listing(request, listing_id)
+                else:
+                    error = f"You must bid more than ${highest_bid_value}" if highest_bid_value else f"You must bid at least ${listing.starting_bid}"
+                    return view_listing(request, listing_id, error)
+        else:
+            return HttpResponseRedirect(reverse("index"))
+    else:
+        return view_listing(request, listing_id)
+
+def bid_is_valid(bid, highest, starting):
+    return (highest and bid > highest) or (highest == None and bid >= starting)
+
+def close_auction(request, listing_id):
+    if request.method == "POST":
+        listing = Listing.objects.get(pk=listing_id)
+        if listing:
+            if listing.owner == request.user:
+                highest_bid = listing.bids.order_by('-value').first()
+                if highest_bid:
+                    listing.purchaser = highest_bid.bidder
+                    listing.purchase_price = highest_bid.value
+                listing.active = False
+                listing.save()
+    return view_listing(request, listing_id)
+
+def add_comment(request, listing_id):
+    if request.method == "POST":
+        listing = Listing.objects.get(pk=listing_id)
+        if listing:
+            form = AddCommentForm(request.POST)
+            if form.is_valid():
+                new_comment = form.save(commit=False)
+                new_comment.user = request.user
+                new_comment.listing = listing
+                new_comment.save()
+                return view_listing(request, listing_id)
+        else:
+            return HttpResponse(reverse("index"))
+    else:
+        return view_listing(request, listing_id)

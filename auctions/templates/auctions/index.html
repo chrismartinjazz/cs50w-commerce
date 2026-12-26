@@ -7,6 +7,7 @@
     <h2>Active Listings</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         {% for listing in listings %}
+        {% if listing.active %}
         <div class="card" style="width: 16rem">
             {% if listing.image_url %}
             <img src="{{ listing.image_url }}" alt="Product image" class="card-img-top">
@@ -19,14 +20,15 @@
                 <p class="card-text">{{ listing.description }}</p>
             </div>
             <div class="card-footer">
-                {% if listing.highest_bid %}
-                ${{ listing.highest_bid }}
+                {% if listing.highest_bid_value %}
+                ${{ listing.highest_bid_value }}
                 {% else %}
                 No bids yet (Starting: ${{ listing.starting_bid }})
                 {% endif %}
             </div>
             <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
         </div>
+        {% endif %}
         {% empty %}
         <p>No active listings today.</p>
         {% endfor %}
