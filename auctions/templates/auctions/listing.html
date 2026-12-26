@@ -29,7 +29,7 @@
             {% if user.is_authenticated %}
             <form action="{% url 'toggle_watchlist' listing.id %}" method="post">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary mb-3">
                     {% if on_watchlist %}Remove from Watchlist{% else %}Add to Watchlist{% endif %}
                 </button>
             </form>
@@ -38,7 +38,7 @@
                 {% csrf_token %}
                 <div class="form-group-row">
                     {{ place_bid_form.value }}
-                    <input type="submit" class="btn btn-secondary" value="Bid">
+                    <input type="submit" class="btn btn-primary my-3" value="Place Bid">
                 </div>
             </form>
 
@@ -62,22 +62,23 @@
             {% endif %} <!-- if user == listing.purchaser -->
         </div>
     </div>
-
+    </br>
     {% if user.is_authenticated %}
     <form action="{% url 'add_comment' listing.id %}" method="post">
         {% csrf_token %}
         {{ add_comment_form }}
-        <input type="submit" value="Add Comment">
+        <input type="submit" value="Add Comment" class="btn btn-primary mt-3">
     </form>
     {% endif %} <!-- if user.is_authenticated -->
-    {% for comment in comments %}
-    <div class="media">
-        <div class="media-body">
-            <h5 class="mt-0">{{ comment.user }}</h5>
+
+    <div class="list-group mt-3">
+        {% for comment in comments %}
+        <div class="list-group-item">
+            <h5>{{ comment.user }}</h5>
             {{ comment.body }}
         </div>
+        {% endfor %}
     </div>
-    {% endfor %}
 </div>
 </div>
 {% endblock %}

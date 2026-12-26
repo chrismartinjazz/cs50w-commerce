@@ -14,18 +14,34 @@ class NewListingForm(forms.ModelForm):
     class Meta:
         model = Listing
         fields = ["title", "description", "starting_bid", "image_url", "category"]
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control"}),
+            "starting_bid": forms.NumberInput(attrs={"class": "form-control"}),
+            "image_url": forms.TextInput(attrs={"class": "form-control"}),
+            "category": forms.Select(attrs={"class": "form-control"}),
+        }
 
 
 class PlaceBidForm(forms.ModelForm):
     class Meta:
         model = Bid
         fields = ["value"]
+        widgets = {
+            "value": forms.NumberInput(attrs={"class": "form-control"})
+        }
 
 
 class AddCommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ["body"]
+        labels = {
+            "body": "",
+        }
+        widgets = {
+            "body": forms.TextInput(attrs={"class": "form-control"}),
+        }
 
 
 def index(request):
@@ -101,6 +117,13 @@ def new_listing(request):
     return render(request, 'auctions/new_listing.html', {
         "form": form
     })
+
+def view_watchlist(request):
+    watchlist = request.user.watchlist.filter(active=True).annotate(highest_bid_value=Max("bids__value"))
+    return render(request, "auctions/watchlist.html", {
+        "watchlist": watchlist
+    })
+
 
 def view_listing(request, listing_id, error=None):
     listing = Listing.objects.get(pk=listing_id)
@@ -183,3 +206,22 @@ def add_comment(request, listing_id):
             return HttpResponse(reverse("index"))
     else:
         return view_listing(request, listing_id)
+
+
+def view_categories(request):
+    categories = Category.objects.order_by('title').all()
+    return render(request, "auctions/categories.html", {
+        "categories": categories
+    })
+
+
+def view_category(request, category_id):
+    category = Category.objects.get(pk=category_id)
+    if category:
+        listings = Listing.objects.filter(category=category, active=True)
+        return render(request, "auctions/category.html", {
+            "category": category,
+            "listings": listings,
+        })
+    else:
+        return HttpResponseRedirect(reverse("index"))

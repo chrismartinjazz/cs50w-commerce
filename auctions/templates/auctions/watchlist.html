@@ -1,0 +1,37 @@
+{% extends "auctions/layout.html" %}
+{% load static %}
+
+{% block body %}
+<div class="container">
+    <h2 class="text-center pb-3">Watchlist</h2>
+
+    <div class="list-group">
+        {% for listing in watchlist %}
+        <div class="list-group-item list-group-item-action">
+            <div class="media">
+                {% if listing.image_url %}
+                <img src="{{ listing.image_url }}" alt="Product image" class="img-thumbnail mr-3"
+                    style="width: 100px; height: 100px; object-fit: cover">
+                {% else %}
+                <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
+                    class="mr-3">
+                {% endif %} <!-- if listing.image_url -->
+                <div class="media-body">
+                    <h5 class="mt-0">{{ listing.title }}</h5>
+                    {% if listing.highest_bid_value %}
+                    ${{ listing.highest_bid_value }}
+                    {% else %}
+                    ${{ listing.starting_bid }}
+                    {% endif %} <!-- if listing.highest_bid_value -->
+                    <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p>Your watchlist is empty.</p>
+
+        {% endfor %} <!-- for listing in watchlist -->
+    </div>
+</div>
+
+{% endblock %}

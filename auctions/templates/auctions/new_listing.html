@@ -1,16 +1,17 @@
 {% extends "auctions/layout.html" %}
 
 {% block body %}
-<h2>New Listing</h2>
+<div class="container">
+    <h2 class="text-center pb-3">New Listing</h2>
 
-{% if error %}
-<p>{{ error }}</p>
-{% endif %}
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
 
-<form action="{% url 'new_listing' %}" method="post">
-    {% csrf_token %}
-    {{ form }}
-    <input type="submit" value="Start auction!">
-</form>
-
+    <form action="{% url 'new_listing' %}" method="post">
+        {% csrf_token %}
+        {{ form }}
+        <input type="submit" value="Start auction!" class="btn btn-primary mt-3">
+    </form>
+</div>
 {% endblock %}

@@ -4,29 +4,31 @@
 {% block body %}
 
 <div class="container">
-    <h2>Active Listings</h2>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <h2 class="text-center pb-3">Active Listings</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3">
         {% for listing in listings %}
         {% if listing.active %}
-        <div class="card" style="width: 16rem">
-            {% if listing.image_url %}
-            <img src="{{ listing.image_url }}" alt="Product image" class="card-img-top">
-            {% else %}
-            <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
-                class="card-img-top">
-            {% endif %}
-            <div class="card-body">
-                <h5 class="card-title">{{ listing.title }}</h5>
-                <p class="card-text">{{ listing.description }}</p>
-            </div>
-            <div class="card-footer">
-                {% if listing.highest_bid_value %}
-                ${{ listing.highest_bid_value }}
+        <div class="col mb-4">
+            <div class="card h-100">
+                {% if listing.image_url %}
+                <img src="{{ listing.image_url }}" alt="Product image" class="card-img-top">
                 {% else %}
-                No bids yet (Starting: ${{ listing.starting_bid }})
+                <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
+                    class="card-img-top">
                 {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ listing.title }}</h5>
+                    <p class="card-text">{{ listing.description }}</p>
+                </div>
+                <div class="card-footer">
+                    {% if listing.highest_bid_value %}
+                    ${{ listing.highest_bid_value }}
+                    {% else %}
+                    No bids yet (Starting: ${{ listing.starting_bid }})
+                    {% endif %}
+                </div>
+                <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
             </div>
-            <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
         </div>
         {% endif %}
         {% empty %}

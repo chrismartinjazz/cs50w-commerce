@@ -1,0 +1,24 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+<div class="container">
+    <h2 class="text-center pb-3">Categories</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3">
+        {% for category in categories %}
+        <div class="col mb-4">
+            <div class="card h-100 py-5">
+                <h5 class="mt-0 text-center">{{ category }}</h5>
+                <a href="{% url 'view_category' category.id %}" class="stretched-link"></a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col mb-4">
+            <div class="card" style="width: 16rem">
+                <h5 class="mt-0">No categories</h5>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
