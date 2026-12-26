@@ -1,7 +1,7 @@
 from django import forms
-from decimal import Decimal
 
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.db.models import Max
 from django.http import HttpResponse, HttpResponseRedirect
@@ -10,10 +10,13 @@ from django.urls import reverse
 
 from .models import User, Category, Listing, Bid, Comment
 
+
 class NewListingForm(forms.ModelForm):
     class Meta:
         model = Listing
         fields = ["title", "description", "starting_bid", "image_url", "category"]
+
+        # Apply bootstrap styling to form
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(attrs={"class": "form-control"}),
@@ -27,6 +30,8 @@ class PlaceBidForm(forms.ModelForm):
     class Meta:
         model = Bid
         fields = ["value"]
+
+        # Apply bootstrap styling to form
         widgets = {
             "value": forms.NumberInput(attrs={"class": "form-control"})
         }
@@ -39,15 +44,19 @@ class AddCommentForm(forms.ModelForm):
         labels = {
             "body": "",
         }
+
+        # Apply bootstrap styling to form
         widgets = {
             "body": forms.TextInput(attrs={"class": "form-control"}),
         }
 
 
 def index(request):
-    listings = Listing.objects.annotate(highest_bid_value=Max("bids__value"))
+    active_listings = Listing.objects.filter(active=True).annotate(highest_bid_value=Max("bids__value"))
+    closed_listings = Listing.objects.filter(active=False)
     return render(request, "auctions/index.html", {
-        "listings": listings
+        "active_listings": active_listings,
+        "closed_listings": closed_listings
     })
 
 
@@ -103,6 +112,7 @@ def register(request):
         return render(request, "auctions/register.html")
 
 
+@login_required
 def new_listing(request):
     if request.method == "POST":
         form = NewListingForm(request.POST)
@@ -114,10 +124,12 @@ def new_listing(request):
     else:
         form = NewListingForm()
 
-    return render(request, 'auctions/new_listing.html', {
+    return render(request, "auctions/new_listing.html", {
         "form": form
     })
 
+
+@login_required
 def view_watchlist(request):
     watchlist = request.user.watchlist.filter(active=True).annotate(highest_bid_value=Max("bids__value"))
     return render(request, "auctions/watchlist.html", {
@@ -128,14 +140,22 @@ def view_watchlist(request):
 def view_listing(request, listing_id, error=None):
     listing = Listing.objects.get(pk=listing_id)
     if listing:
-        highest_bid_value = listing.bids.aggregate(value=Max('value'))["value"]
-        on_watchlist = request.user.watchlist.filter(id=listing.id).exists()
+        number_of_bids = listing.bids.count()
+        highest_bid = listing.bids.order_by("-value").first()
+
+        # Unauthenticated user can view an item, but won't have a watchlist.
+        if request.user.is_authenticated:
+            on_watchlist = request.user.watchlist.filter(id=listing.id).exists()
+        else:
+            on_watchlist = False
+
         comments = listing.comments.all()
         place_bid_form = PlaceBidForm()
         add_comment_form = AddCommentForm()
-        return render(request, 'auctions/listing.html', {
+        return render(request, "auctions/listing.html", {
             "listing": listing,
-            "highest_bid_value": highest_bid_value,
+            "number_of_bids": number_of_bids,
+            "highest_bid": highest_bid,
             "on_watchlist": on_watchlist,
             "comments": comments,
             "place_bid_form": place_bid_form,
@@ -145,6 +165,8 @@ def view_listing(request, listing_id, error=None):
     else:
         return HttpResponseRedirect(reverse("index"))
 
+
+@login_required
 def toggle_watchlist(request, listing_id):
     listing = Listing.objects.get(pk=listing_id)
     if listing:
@@ -154,14 +176,16 @@ def toggle_watchlist(request, listing_id):
             request.user.watchlist.add(listing)
     return view_listing(request, listing_id)
 
+
+@login_required
 def place_bid(request, listing_id):
     if request.method == "POST":
         listing = Listing.objects.get(pk=listing_id)
         if listing:
             form = PlaceBidForm(request.POST)
             if form.is_valid():
-                highest_bid_value = listing.bids.aggregate(value=Max('value'))["value"]
-                if bid_is_valid(form.cleaned_data['value'], highest_bid_value, listing.starting_bid):
+                highest_bid_value = listing.bids.aggregate(value=Max("value"))["value"]
+                if bid_is_valid(form.cleaned_data["value"], highest_bid_value, listing.starting_bid):
                     new_bid = form.save(commit=False)
                     new_bid.bidder = request.user
                     new_bid.listing = listing
@@ -175,15 +199,18 @@ def place_bid(request, listing_id):
     else:
         return view_listing(request, listing_id)
 
+
 def bid_is_valid(bid, highest, starting):
     return (highest and bid > highest) or (highest == None and bid >= starting)
 
+
+@login_required
 def close_auction(request, listing_id):
     if request.method == "POST":
         listing = Listing.objects.get(pk=listing_id)
         if listing:
             if listing.owner == request.user:
-                highest_bid = listing.bids.order_by('-value').first()
+                highest_bid = listing.bids.order_by("-value").first()
                 if highest_bid:
                     listing.purchaser = highest_bid.bidder
                     listing.purchase_price = highest_bid.value
@@ -191,6 +218,8 @@ def close_auction(request, listing_id):
                 listing.save()
     return view_listing(request, listing_id)
 
+
+@login_required
 def add_comment(request, listing_id):
     if request.method == "POST":
         listing = Listing.objects.get(pk=listing_id)
@@ -209,7 +238,7 @@ def add_comment(request, listing_id):
 
 
 def view_categories(request):
-    categories = Category.objects.order_by('title').all()
+    categories = Category.objects.order_by("title").all()
     return render(request, "auctions/categories.html", {
         "categories": categories
     })

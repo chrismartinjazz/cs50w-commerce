@@ -22,8 +22,8 @@ Complete the implementation of your auction site. You must fulfill the following
 - [x] Django Admin Interface: Via the Django admin interface, a site administrator should be able to view, add, edit, and delete any listings, comments, and bids made on the site.
 
 Additional specs (from images, and own thoughts)
-- [ ] Index shows when item was added
-- [ ] Index shows a list of "auction completed" items at the bottom (different format)
+- [x] Index shows when item was added
+- [x] Index shows a list of "auction completed" items at the bottom (different format)
 - [ ] Listing page shows:
   - Count of bids
   - If signed in user's bid is the current bid

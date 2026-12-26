@@ -6,8 +6,7 @@
 <div class="container">
     <h2 class="text-center pb-3">Active Listings</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3">
-        {% for listing in listings %}
-        {% if listing.active %}
+        {% for listing in active_listings %}
         <div class="col mb-4">
             <div class="card h-100">
                 {% if listing.image_url %}
@@ -18,6 +17,7 @@
                 {% endif %}
                 <div class="card-body">
                     <h5 class="card-title">{{ listing.title }}</h5>
+                    <p class="text-muted">Posted {{ listing.created_at|timesince }} ago</p>
                     <p class="card-text">{{ listing.description }}</p>
                 </div>
                 <div class="card-footer">
@@ -30,10 +30,31 @@
                 <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
             </div>
         </div>
-        {% endif %}
         {% empty %}
         <p>No active listings today.</p>
         {% endfor %}
     </div>
+    <h2 class="text-center pb-3">Closed Listings</h2>
+    <div class="list-group">
+        {% for listing in closed_listings %}
+        <div class="list-group-item list-group-item-action">
+            <div class="media">
+                {% if listing.image_url %}
+                <img src="{{ listing.image_url }}" alt="Product image" class="img-thumbnail mr-3"
+                    style="width: 100px; height: 100px; object-fit: cover">
+                {% else %}
+                <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
+                    class="img-thumbnail mr-3" style="width: 100px; height: 100px; object-fit: cover">
+                {% endif %} <!-- if listing.image_url -->
+                <div class="media-body">
+                    <h5 class="mt-0">{{ listing.title }}</h5>
+                    Purchased by {{ listing.purchaser }} for ${{ listing.purchase_price }}
+                    <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
 </div>
 {% endblock %}

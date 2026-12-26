@@ -31,6 +31,8 @@ class Listing(models.Model):
     purchaser = models.ForeignKey(User, blank=True, null=True, on_delete=models.RESTRICT, related_name="purchases")
     purchase_price = models.DecimalField(blank=True, null=True, max_digits=10, decimal_places=2)
     watching = models.ManyToManyField(User, blank=True, null=True, related_name="watchlist")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.title
@@ -40,6 +42,7 @@ class Bid(models.Model):
     value = models.DecimalField(max_digits=10, decimal_places=2)
     bidder = models.ForeignKey(User, on_delete=models.CASCADE, related_name="bids")
     listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="bids")
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.value:,.2f}"
@@ -49,6 +52,7 @@ class Comment(models.Model):
     body = models.CharField(max_length=2048)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="comments")
     listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name="comments")
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.body
