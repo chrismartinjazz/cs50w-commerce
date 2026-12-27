@@ -10,11 +10,10 @@
         <div class="list-group-item list-group-item-action">
             <div class="media">
                 {% if listing.image_url %}
-                <img src="{{ listing.image_url }}" alt="Product image" class="img-thumbnail mr-3"
-                    style="width: 100px; height: 100px; object-fit: cover">
+                <img src="{{ listing.image_url }}" alt="Product image" class="img-thumbnail mr-3">
                 {% else %}
                 <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
-                    class="mr-3">
+                    class="img-thumbnail mr-3">
                 {% endif %} <!-- if listing.image_url -->
                 <div class="media-body">
                     <h5 class="mt-0">{{ listing.title }}</h5>

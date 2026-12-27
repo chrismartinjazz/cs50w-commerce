@@ -8,7 +8,7 @@
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3">
         {% for listing in active_listings %}
         <div class="col mb-4">
-            <div class="card h-100">
+            <div class="card h-100 w-100">
                 {% if listing.image_url %}
                 <img src="{{ listing.image_url }}" alt="Product image" class="card-img-top">
                 {% else %}
@@ -22,9 +22,9 @@
                 </div>
                 <div class="card-footer">
                     {% if listing.highest_bid_value %}
-                    ${{ listing.highest_bid_value }}
+                    <p>${{ listing.highest_bid_value }}</p>
                     {% else %}
-                    No bids yet (Starting: ${{ listing.starting_bid }})
+                    <p>No bids yet (Starting: ${{ listing.starting_bid }})</p>
                     {% endif %}
                 </div>
                 <a href="{% url 'view_listing' listing.id %}" class="stretched-link"></a>
@@ -40,11 +40,10 @@
         <div class="list-group-item list-group-item-action">
             <div class="media">
                 {% if listing.image_url %}
-                <img src="{{ listing.image_url }}" alt="Product image" class="img-thumbnail mr-3"
-                    style="width: 100px; height: 100px; object-fit: cover">
+                <img src="{{ listing.image_url }}" alt="Product image" class="img-thumbnail mr-3">
                 {% else %}
                 <img src="{% static 'auctions/images/default_product_image.png' %}" alt="Default product image"
-                    class="img-thumbnail mr-3" style="width: 100px; height: 100px; object-fit: cover">
+                    class="img-thumbnail mr-3">
                 {% endif %} <!-- if listing.image_url -->
                 <div class="media-body">
                     <h5 class="mt-0">{{ listing.title }}</h5>

@@ -213,3 +213,27 @@ Close Auction button (--> 'close_auction')
 - Comment 1
 - Comment 2
 - Comment 3...
+
+## Screencast
+
+- Sign in as Jon Snow
+- Show Listings page, highlight Bids and Comments
+- Add a new item:
+  - Title: Longclaw Sword
+  - Description: A Valyrian steel bastard sword that was the ancestral weapon of House Mormont for five centuries.
+  - Starting Bid: $50
+  - Image url: https://images.unsplash.com/photo-1774812855895-7f05397e6df2?q=80&w=1006&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D
+  - Category: Home
+- Log out, and log back in as Sansa Stark
+- Visit Active Listings page and the Longclaw Sword item
+- Add a comment: "Wow, this sword looks really cool! It would look great in the throneroom."
+- Attempt to bid less than the minimum bid, show the error
+- Bid more than the minimum bid, show that the new bid is captured
+- Log out, and log back in as Jon Snow
+- Visit Active Listings page and the Longclaw Sword item
+- Add a comment: "Yes, I'm sad to part with it, but it's time to move on!"
+- Close the Auction, show that the page now indicates Auction is closed
+- Log out, and log back in as Sansa Stark
+- Visit Closed Listings at bottom of Active Listings page and view the Longclaw Sword item, showing that it indicates her purchase
+- Visit Watchlist page, and navigate to a watched item. Add and remove it from Watchlist.
+- Visit Admin console, demonstrate viewing and editing listings, comments, bids.
